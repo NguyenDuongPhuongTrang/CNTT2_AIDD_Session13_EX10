@@ -101,10 +101,11 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 38px;
   background-color: var(--surface);
   border: 1px solid #d1d5db;
   border-radius: 8px;
-  padding: 5px 12px;
+  padding: 7px 14px;
   font-size: 0.9rem;
   color: var(--text);
 }
@@ -125,6 +126,7 @@ body {
 
 .capacity-filter:focus-within {
   border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(179, 18, 27, 0.2);
 }
 
 .date-field {
@@ -135,6 +137,7 @@ body {
 }
 
 .date-pill {
+  min-height: 38px;
   background-color: var(--surface);
   border: 1px solid #d1d5db;
   border-radius: 8px;
@@ -369,7 +372,7 @@ body {
 }
 
 .feedback {
-  margin: 4px 0 0;
+  margin: 4px 0 12px;
   font-size: 0.92rem;
   font-weight: 500;
 }

@@ -3,6 +3,7 @@ import {existsSync, readFileSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {extname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {parseMinCapacity} from '../src/capacity.js';
 import {
   addDaysISO,
   generateWeeklyDates,
@@ -80,16 +81,16 @@ createServer(async (request, response) => {
   }
   if (request.method === 'GET' && url.pathname === '/api/rooms') {
     const date = url.searchParams.get('date');
-    const minCapacityRaw = url.searchParams.get('minCapacity');
-    let minCapacity = null;
-    if (minCapacityRaw !== null && minCapacityRaw.trim() !== '') {
-      const trimmed = minCapacityRaw.trim();
-      const parsed = Number(trimmed);
-      if (!Number.isInteger(parsed) || parsed < 1) {
-        return send(response, 400, {error: 'Số người dự họp phải là số nguyên dương'});
-      }
-      minCapacity = parsed;
+    const minCapacityValues = url.searchParams.getAll('minCapacity');
+    if (minCapacityValues.length > 1) {
+      return send(response, 400, {error: 'Chỉ được truyền một tham số số người dự họp'});
     }
+
+    const parsedCapacity = parseMinCapacity(minCapacityValues[0]);
+    if (!parsedCapacity.ok) {
+      return send(response, 400, {error: parsedCapacity.error});
+    }
+    const minCapacity = parsedCapacity.value;
 
     const rooms =
       minCapacity === null

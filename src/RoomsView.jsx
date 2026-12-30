@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {parseMinCapacity} from './capacity.js';
 import DateField from './DateField.jsx';
 
 export default function RoomsView({onBookRoom}) {
@@ -8,32 +9,34 @@ export default function RoomsView({onBookRoom}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let cancelled = false;
-    setError('');
+  const parsedCapacity = parseMinCapacity(minCapacity);
+  const normalizedCapacity = parsedCapacity.ok && parsedCapacity.value !== null ? String(parsedCapacity.value) : '';
+  const validationError = parsedCapacity.ok ? '' : parsedCapacity.error;
 
-    const trimmed = minCapacity.trim();
-    if (trimmed !== '') {
-      const parsed = Number(trimmed);
-      if (!Number.isInteger(parsed) || parsed < 1) {
-        setRooms([]);
-        setLoading(false);
-        setError('Số người dự họp phải là số nguyên dương (ví dụ: 8).');
-        return () => {
-          cancelled = true;
-        };
-      }
+  useEffect(() => {
+    if (!parsedCapacity.ok) {
+      setRooms([]);
+      setLoading(false);
+      setError(validationError);
+      return undefined;
     }
 
+    const controller = new AbortController();
+    let cancelled = false;
     setLoading(true);
-    const params = new URLSearchParams({date});
-    if (trimmed !== '') params.set('minCapacity', trimmed);
+    setError('');
 
-    fetch(`/api/rooms?${params.toString()}`)
+    const params = new URLSearchParams({date});
+    if (normalizedCapacity !== '') params.set('minCapacity', normalizedCapacity);
+
+    fetch(`/api/rooms?${params.toString()}`, {signal: controller.signal})
       .then(async (response) => {
         const data = await response.json().catch(() => null);
         if (!response.ok) {
           throw new Error(data?.error || 'Không tải được danh sách phòng');
+        }
+        if (!Array.isArray(data)) {
+          throw new Error('Dữ liệu phòng họp không hợp lệ');
         }
         return data;
       })
@@ -41,7 +44,11 @@ export default function RoomsView({onBookRoom}) {
         if (!cancelled) setRooms(data);
       })
       .catch((err) => {
-        if (!cancelled) setError(err.message);
+        if (err?.name === 'AbortError') return;
+        if (!cancelled) {
+          setRooms([]);
+          setError(err.message || 'Không tải được danh sách phòng');
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -49,8 +56,11 @@ export default function RoomsView({onBookRoom}) {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [date, minCapacity]);
+  }, [date, normalizedCapacity, parsedCapacity.ok, validationError]);
+
+  const errorId = 'rooms-filter-error';
 
   return (
     <section className="page-section">
@@ -73,17 +83,26 @@ export default function RoomsView({onBookRoom}) {
             value={minCapacity}
             onChange={(event) => setMinCapacity(event.target.value)}
             placeholder="Tất cả"
-            aria-label="Số người dự họp"
+            aria-invalid={Boolean(validationError)}
+            aria-describedby={error ? errorId : undefined}
           />
         </label>
       </div>
 
-      {error && <p className="feedback error">{error}</p>}
+      {error && (
+        <p id={errorId} className="feedback error" role="alert">
+          {error}
+        </p>
+      )}
 
       {loading ? (
-        <p className="muted-text">Đang tải danh sách phòng...</p>
-      ) : rooms.length === 0 && !error ? (
-        <p className="muted-text">Không có phòng nào đáp ứng sức chứa yêu cầu.</p>
+        <p className="muted-text" role="status">
+          Đang tải danh sách phòng...
+        </p>
+      ) : error ? null : rooms.length === 0 ? (
+        <p className="muted-text" role="status">
+          Không có phòng nào đáp ứng sức chứa yêu cầu.
+        </p>
       ) : (
         <div className="card-grid">
           {rooms.map((room) => {
