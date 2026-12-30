@@ -1,0 +1,21 @@
+200  /api/rooms  =>  count=3 names=[Phòng Sen,Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=  =>  count=3 names=[Phòng Sen,Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=%20%20  =>  count=3 names=[Phòng Sen,Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=8  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=8&date=2027-03-15  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+400  /api/rooms?minCapacity=0  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=-5  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=1.5  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=abc  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=1e1  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=1e308  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=0x8  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=0o10  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=0b1000  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=8.0  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=%2B8  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=08  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=9007199254740993  =>  {"error":"Số người dự họp phải là số nguyên dương (ví dụ: 8)."}
+400  /api/rooms?minCapacity=10&minCapacity=abc  =>  {"error":"Chỉ được truyền một tham số số người dự họp"}
+400  /api/rooms?minCapacity=abc&minCapacity=10  =>  {"error":"Chỉ được truyền một tham số số người dự họp"}
+400  /api/rooms?minCapacity=&minCapacity=10  =>  {"error":"Chỉ được truyền một tham số số người dự họp"}

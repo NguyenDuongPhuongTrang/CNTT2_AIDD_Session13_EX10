@@ -1,0 +1,30 @@
+# Probe API GET /api/rooms trên commit fc727dd (trước khi sửa)
+
+Chạy bằng script Node spawn `server/index.js` với port ngẫu nhiên và `DB_PATH` tạm (không chạm `server/data.db`).
+
+```text
+200  /api/rooms  =>  count=3 names=[Phòng Sen,Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=  =>  count=3 names=[Phòng Sen,Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=%20%20  =>  count=3 names=[Phòng Sen,Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=8  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=8&date=2027-03-15  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+400  /api/rooms?minCapacity=0  =>  {"error":"Số người dự họp phải là số nguyên dương"}
+400  /api/rooms?minCapacity=-5  =>  {"error":"Số người dự họp phải là số nguyên dương"}
+400  /api/rooms?minCapacity=1.5  =>  {"error":"Số người dự họp phải là số nguyên dương"}
+400  /api/rooms?minCapacity=abc  =>  {"error":"Số người dự họp phải là số nguyên dương"}
+200  /api/rooms?minCapacity=1e1  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=1e308  =>  count=0 names=[]
+200  /api/rooms?minCapacity=0x8  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=0o10  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=0b1000  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=8.0  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=+8  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=08  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=9007199254740993  =>  count=0 names=[]
+200  /api/rooms?minCapacity=10&minCapacity=abc  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+400  /api/rooms?minCapacity=abc&minCapacity=10  =>  {"error":"Số người dự họp phải là số nguyên dương"}
+200  /api/rooms?minCapacity=&minCapacity=10  =>  count=3 names=[Phòng Sen,Phòng Trúc,Phòng Mai]
+200  /api/rooms?minCapacity=10&date=bad-date  =>  count=2 names=[Phòng Trúc,Phòng Mai]
+```
+
+Ghi chú: `?minCapacity=+8` không mã hóa ký tự `+` nên theo chuẩn `application/x-www-form-urlencoded`, `URLSearchParams` giải mã `+` thành dấu cách `' '`, sau `.trim()` trở thành `'8'`. Khi mã hóa đúng thành `%2B8`, bản đã sửa trả `400` (xem `evidence/api-probe-after-fix.txt`).
